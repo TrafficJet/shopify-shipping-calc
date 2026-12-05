@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+
+const schema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Custom Supplier Research Report",
+  "description": "Hand-vetted supplier shortlist for your niche: 15–20 verified wholesale suppliers with contacts, MOQs and red-flag checks. Delivered in 48 hours.",
+  "provider": { "@type": "Organization", "name": "Shopify Shipping Calc" },
+  "areaServed": "Worldwide",
+  "offers": { "@type": "Offer", "price": "49", "priceCurrency": "USD" }
+});
+---
+<Base
+  title="Custom Supplier Research: 15–20 Vetted Suppliers for Your Niche (48h)"
+  description="Stop guessing on Alibaba. Get a hand-researched shortlist of 15–20 verified wholesale suppliers for your exact niche — contacts, MOQs, pricing signals and red-flag checks — delivered within 48 hours."
+  noWebAppSchema={true}
+>
+  <script type="application/ld+json" set:html={schema} />
+
+  <h1 class="text-3xl font-bold mb-2">Custom Supplier Research Report</h1>
+  <p class="text-gray-600 dark:text-gray-400 mb-8">A hand-vetted shortlist of <strong>15–20 verified suppliers for your exact niche</strong> — with contacts, minimum order quantities, pricing signals and red-flag checks. Researched for you, delivered within 48 hours.</p>
+
+  <div class="grid md:grid-cols-2 gap-8 mb-10">
+    <div>
+      <h2 class="text-xl font-semibold mb-3">What you get</h2>
+      <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+        <li>✔ 15–20 suppliers matched to your niche — wholesale, not retail middlemen</li>
+        <li>✔ Direct contacts: website, email, phone, ordering portal</li>
+        <li>✔ MOQ and indicative pricing where published</li>
+        <li>✔ Red-flag check on every supplier: factory vs reseller, domain age, complaint history</li>
+        <li>✔ US / EU / China coverage — tell us what you need</li>
+        <li>✔ Delivered as a clean spreadsheet within 48 hours</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-xl font-semibold mb-3">Who this is for</h2>
+      <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+        <li>→ Shopify &amp; Amazon sellers entering a new niche</li>
+        <li>→ Brands replacing a failing or overpriced supplier</li>
+        <li>→ Sellers burned by fake "wholesalers" before</li>
+      </ul>
+      <div class="mt-5 bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 rounded-xl p-4">
+        <p class="font-semibold dark:text-teal-200">Launch offer: $49</p>
+        <p class="text-sm text-gray-600 dark:text-gray-400">No prepayment. We send the finished report preview first — you pay only if you want the full list.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-gray-50 dark:bg-gray-900 border dark:border-gray-700 rounded-xl p-6 max-w-2xl mb-10">
+    <h2 class="text-xl font-semibold mb-4">Request your report</h2>
+    <form id="src-form" class="space-y-4">
+      <div>
+        <label for="src-email" class="block text-sm font-medium mb-1 dark:text-gray-300">Email *</label>
+        <input id="src-email" type="email" required placeholder="you@store.com"
+          class="w-full border dark:border-gray-600 rounded-lg px-4 py-2 bg-white dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+      <div>
+        <label for="src-niche" class="block text-sm font-medium mb-1 dark:text-gray-300">Your niche / product *</label>
+        <input id="src-niche" type="text" required maxlength="160" placeholder="e.g. pet grooming tools, K-beauty skincare, LED garden lights"
+          class="w-full border dark:border-gray-600 rounded-lg px-4 py-2 bg-white dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="src-mkt" class="block text-sm font-medium mb-1 dark:text-gray-300">Where do you sell?</label>
+          <select id="src-mkt" class="w-full border dark:border-gray-600 rounded-lg px-4 py-2 bg-white dark:bg-gray-800 dark:text-gray-100">
+            <option>Shopify</option><option>Amazon</option><option>Both</option><option>Other / starting out</option>
+          </select>
+        </div>
+        <div>
+          <label for="src-budget" class="block text-sm font-medium mb-1 dark:text-gray-300">Monthly sourcing budget</label>
+          <select id="src-budget" class="w-full border dark:border-gray-600 rounded-lg px-4 py-2 bg-white dark:bg-gray-800 dark:text-gray-100">
+            <option>Under $2,000</option><option>$2,000–10,000</option><option>$10,000+</option><option>Not sure yet</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="src-notes" class="block text-sm font-medium mb-1 dark:text-gray-300">Anything specific? (optional)</label>
+        <textarea id="src-notes" maxlength="500" rows="2" placeholder="e.g. need US-based only, MOQ under 100 units, private label"
+          class="w-full border dark:border-gray-600 rounded-lg px-4 py-2 bg-white dark:bg-gray-800 dark:text-gray-100"></textarea>
+      </div>
+      <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg px-6 py-3 transition">
+        Request my supplier report →
+      </button>
+      <p id="src-msg" class="text-sm text-center hidden"></p>
+    </form>
+  </div>
+
+  <h2 class="text-xl font-semibold mb-3">How it works</h2>
+  <ol class="list-decimal ml-5 space-y-1 text-gray-700 dark:text-gray-300 mb-10">
+    <li>You send the form — takes 30 seconds.</li>
+    <li>We confirm scope by email within 24 hours (one short reply).</li>
+    <li>Within 48 hours you get a preview of the report. Happy? Pay $49, receive the full spreadsheet.</li>
+  </ol>
+
+  <h2 class="text-xl font-semibold mb-3">FAQ</h2>
+  <div class="space-y-4 text-gray-700 dark:text-gray-300 mb-8 max-w-3xl">
+    <div><p class="font-medium">How is this different from an Alibaba search?</p>
+    <p class="text-sm">Alibaba shows you who paid to be listed. We cross-check manufacturers vs resellers, company registries, domain history and complaint boards — and we also cover US and EU wholesale distributors that never appear on Alibaba.</p></div>
+    <div><p class="font-medium">What if you can't find enough suppliers in my niche?</p>
+    <p class="text-sm">We tell you honestly before you pay anything — that's why there is no prepayment.</p></div>
+    <div><p class="font-medium">Do you handle contact and negotiation?</p>
+    <p class="text-sm">The report gives you everything to reach out yourself. Outreach as a service may come later.</p></div>
+  </div>
+
+  <script>
+    const f = document.getElementById('src-form');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('src-msg');
+      const btn = f.querySelector('button');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const r = await fetch('https://geoscanly.com/api/sourcing', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('src-email').value,
+            niche: document.getElementById('src-niche').value,
+            marketplace: document.getElementById('src-mkt').value,
+            budget: document.getElementById('src-budget').value,
+            notes: document.getElementById('src-notes').value,
+            page: location.pathname,
+          }),
+        });
+        const d = await r.json();
+        msg.classList.remove('hidden');
+        if (d.ok) {
+          msg.textContent = '✓ Request received — we will email you within 24 hours.';
+          msg.className = 'text-sm text-center text-teal-600 dark:text-teal-400';
+          f.querySelectorAll('input,textarea').forEach(i => i.value = '');
+          btn.textContent = 'Sent ✓';
+        } else {
+          msg.textContent = d.error || 'Something went wrong — try again.';
+          msg.className = 'text-sm text-center text-red-600';
+          btn.disabled = false; btn.textContent = 'Request my supplier report →';
+        }
+      } catch {
+        msg.classList.remove('hidden');
+        msg.textContent = 'Network error — try again.';
+        msg.className = 'text-sm text-center text-red-600';
+        btn.disabled = false; btn.textContent = 'Request my supplier report →';
+      }
+    });
+  </script>
+</Base>
