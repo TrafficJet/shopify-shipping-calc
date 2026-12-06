@@ -12,8 +12,8 @@ const SITE_URL = process.env.SITE_URL || 'https://shopify-shipping-calc.com';
 // are preserved.
 const REAL_ROOT_PAGES = new Set([
     'about', 'blog', 'break-even', 'carrier-comparison', 'china-shipping', 'contact',
-    'dimensional-weight', 'free-shipping-threshold', 'privacy', 'profit-margin',
-    'shipping', 'shipping-calculator', 'supplier-research', 'terms',
+    'commercial-invoice-generator', 'dimensional-weight', 'free-shipping-threshold',
+    'privacy', 'profit-margin', 'shipping', 'shipping-calculator', 'supplier-research', 'terms',
   ]);
 
 function remarkStripDeadInternalLinks() {
