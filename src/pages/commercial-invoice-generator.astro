@@ -1,0 +1,238 @@
+---
+import Base from '../layouts/Base.astro';
+
+const schema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Commercial Invoice Generator for Customs",
+  "description": "Free tool to create a customs-ready commercial invoice PDF for international shipments: HS codes, Incoterms, declared value, country of origin.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+});
+---
+<Base
+  title="Commercial Invoice Generator for Customs — Free PDF (2026)"
+  description="Create a customs-ready commercial invoice in your browser: HS codes, country of origin, Incoterms, declared value. Print or save as PDF. Free, no signup — built for cross-border ecommerce after de minimis."
+  noWebAppSchema={true}
+>
+  <script type="application/ld+json" set:html={schema} />
+
+  <div class="no-print">
+  <h1 class="text-3xl font-bold mb-2">Commercial Invoice Generator</h1>
+  <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-3xl">Every international parcel now clears customs with paperwork — the de minimis exemption is gone. This free tool builds a <strong>customs-ready commercial invoice</strong> in your browser: fill the form, check the live preview, print or save as PDF. Nothing is uploaded — your data stays on your device.</p>
+
+  <div class="grid lg:grid-cols-2 gap-8">
+  <form id="ci-form" class="space-y-5 bg-gray-50 dark:bg-gray-900 border dark:border-gray-700 rounded-xl p-6">
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <h2 class="font-semibold mb-2">Exporter / Shipper</h2>
+        <input id="sh-name" class="ci-in" placeholder="Company / name *" required />
+        <textarea id="sh-addr" rows="3" class="ci-in mt-2" placeholder="Address, city, ZIP, country *" required></textarea>
+        <input id="sh-tax" class="ci-in mt-2" placeholder="Tax ID / EORI (optional)" />
+      </div>
+      <div>
+        <h2 class="font-semibold mb-2">Consignee / Buyer</h2>
+        <input id="co-name" class="ci-in" placeholder="Company / name *" required />
+        <textarea id="co-addr" rows="3" class="ci-in mt-2" placeholder="Address, city, ZIP, country *" required></textarea>
+        <input id="co-phone" class="ci-in mt-2" placeholder="Phone / email (optional)" />
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-3">
+      <div><label class="ci-lb" for="inv-no">Invoice #</label><input id="inv-no" class="ci-in" placeholder="INV-001" /></div>
+      <div><label class="ci-lb" for="inv-date">Date</label><input id="inv-date" type="date" class="ci-in" /></div>
+      <div><label class="ci-lb" for="inv-po">Order / PO #</label><input id="inv-po" class="ci-in" placeholder="optional" /></div>
+    </div>
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="ci-lb" for="inv-inco">Incoterms</label>
+        <select id="inv-inco" class="ci-in"><option>DAP</option><option>DDP</option><option>EXW</option><option>FOB</option><option>CIF</option><option>CIP</option><option>FCA</option></select>
+      </div>
+      <div>
+        <label class="ci-lb" for="inv-cur">Currency</label>
+        <select id="inv-cur" class="ci-in"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option></select>
+      </div>
+      <div>
+        <label class="ci-lb" for="inv-reason">Reason for export</label>
+        <select id="inv-reason" class="ci-in"><option>Sale of goods</option><option>Sample</option><option>Return / repair</option><option>Gift</option><option>Personal use</option></select>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-semibold mb-2">Items</h2>
+      <div id="ci-items" class="space-y-2"></div>
+      <button type="button" id="ci-add" class="mt-2 text-sm font-semibold text-teal-600 dark:text-teal-400">+ Add item</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div><label class="ci-lb" for="inv-ship">Shipping ({'"'}freight{'"'})</label><input id="inv-ship" type="number" min="0" step="0.01" class="ci-in" placeholder="0.00" /></div>
+      <div><label class="ci-lb" for="inv-pkgs">Packages</label><input id="inv-pkgs" type="number" min="1" class="ci-in" placeholder="1" /></div>
+      <div><label class="ci-lb" for="inv-wt">Gross weight (kg)</label><input id="inv-wt" type="number" min="0" step="0.01" class="ci-in" placeholder="1.20" /></div>
+    </div>
+    <div class="flex gap-3">
+      <button type="button" id="ci-print" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg px-6 py-3 transition">Print / Save as PDF</button>
+      <button type="button" id="ci-clear" class="px-4 py-3 border dark:border-gray-600 rounded-lg text-sm">Clear</button>
+    </div>
+    <p class="text-xs text-gray-500 dark:text-gray-400">Draft auto-saves in your browser only. This tool produces a standard commercial invoice layout; it is not legal or customs advice — verify HS codes against your destination country's tariff schedule.</p>
+  </form>
+
+  <div>
+    <h2 class="font-semibold mb-2 text-gray-500 dark:text-gray-400 text-sm uppercase tracking-wide">Live preview</h2>
+    <div class="border dark:border-gray-700 rounded-xl overflow-auto bg-white text-black shadow-sm" style="max-height:80vh">
+      <div id="prev-scale" style="transform-origin:top left">
+        <div id="inv-doc-holder"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+
+  <!-- Печатный документ: единственное, что уходит на печать -->
+  <div id="inv-doc" class="print-only"></div>
+
+  <div class="no-print">
+  <section class="mt-12 max-w-3xl prose dark:prose-invert">
+    <h2>Why every shipment needs a commercial invoice now</h2>
+    <p>Since the US ended the $800 de minimis exemption (suspended for all transport modes in 2026) and the EU removed its €150 threshold, virtually every cross-border ecommerce parcel goes through formal or simplified customs entry. The commercial invoice is the core document customs officers use to classify your goods (HS code), verify declared value and assess duty. A missing or sloppy invoice is the #1 cause of parcels stuck at the border.</p>
+    <h2>What customs checks on this document</h2>
+    <p><strong>HS code</strong> — the 6-digit (or longer) Harmonized System code per item; look yours up in the destination country's tariff schedule. <strong>Declared value</strong> — the real transaction price; undervaluing is a seizable offense. <strong>Country of origin</strong> — where goods were manufactured, not shipped from. <strong>Incoterms</strong> — who pays duty: DDP means you (seller) do, DAP means your buyer does; surprise DAP bills are a top cause of refused parcels and chargebacks.</p>
+  </section>
+
+  <section class="mt-10 max-w-3xl bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 rounded-xl p-6">
+    <h2 class="text-xl font-bold mb-2 dark:text-teal-200">Shipping cross-border means sourcing smart</h2>
+    <p class="text-gray-700 dark:text-gray-300 mb-4">Post-de-minimis, margins live and die on your supplier. Get a hand-vetted shortlist of 15–20 verified wholesale suppliers for your niche — contacts, MOQs, red-flag checks — in 48 hours. No prepayment.</p>
+    <a href="https://supply-rank.com/supplier-research/" class="inline-block bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg px-5 py-2.5 transition">Get my supplier report →</a>
+  </section>
+  </div>
+
+  <style is:global>
+    .ci-in{width:100%;min-width:0;border:1px solid #cdd7de;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff;color:#111;box-sizing:border-box}
+    .dark .ci-in{background:#1f2937;border-color:#4b5563;color:#f3f4f6}
+    .ci-lb{display:block;font-size:12px;font-weight:600;margin-bottom:3px;color:#475569}
+    .dark .ci-lb{color:#9ca3af}
+    .ci-item{display:grid}
+    .ci-item input{min-width:0}
+    .print-only{display:none}
+    @media print{
+      header,footer,.no-print{display:none!important}
+      .print-only{display:block}
+      body{background:#fff!important}
+    }
+  </style>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const itemsBox = $('ci-items');
+    const FIELDS = ['sh-name','sh-addr','sh-tax','co-name','co-addr','co-phone','inv-no','inv-date','inv-po','inv-inco','inv-cur','inv-reason','inv-ship','inv-pkgs','inv-wt'];
+
+    function itemRow(d = {}) {
+      const row = document.createElement('div');
+      row.className = 'grid gap-1 ci-item';
+      row.style.gridTemplateColumns = '3fr 1.2fr 1.2fr .8fr 1fr auto';
+      row.innerHTML = `
+        <input class="ci-in it-desc" placeholder="Description (material, use) *" value="${d.desc || ''}">
+        <input class="ci-in it-hs" placeholder="HS code" value="${d.hs || ''}">
+        <input class="ci-in it-org" placeholder="Origin (CN, US…)" value="${d.org || ''}">
+        <input class="ci-in it-qty" type="number" min="1" placeholder="Qty" value="${d.qty || ''}">
+        <input class="ci-in it-val" type="number" min="0" step="0.01" placeholder="Unit $" value="${d.val || ''}">
+        <button type="button" class="it-del text-red-500 font-bold px-2" title="Remove">×</button>`;
+      row.querySelector('.it-del').addEventListener('click', () => { row.remove(); render(); });
+      row.querySelectorAll('input').forEach(i => i.addEventListener('input', render));
+      itemsBox.appendChild(row);
+    }
+
+    function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>'); }
+
+    function collect() {
+      const items = [...document.querySelectorAll('.ci-item')].map(r => ({
+        desc: r.querySelector('.it-desc').value, hs: r.querySelector('.it-hs').value,
+        org: r.querySelector('.it-org').value, qty: parseFloat(r.querySelector('.it-qty').value) || 0,
+        val: parseFloat(r.querySelector('.it-val').value) || 0,
+      })).filter(i => i.desc || i.qty || i.val);
+      const f = {}; FIELDS.forEach(id => f[id] = $(id).value);
+      return { f, items };
+    }
+
+    function render() {
+      const { f, items } = collect();
+      const cur = f['inv-cur'] || 'USD';
+      const sub = items.reduce((s, i) => s + i.qty * i.val, 0);
+      const ship = parseFloat(f['inv-ship']) || 0;
+      const rows = items.map((i, n) => `<tr>
+        <td>${n + 1}</td><td>${esc(i.desc)}</td><td>${esc(i.hs)}</td><td>${esc(i.org)}</td>
+        <td style="text-align:right">${i.qty || ''}</td>
+        <td style="text-align:right">${i.val ? i.val.toFixed(2) : ''}</td>
+        <td style="text-align:right">${(i.qty * i.val).toFixed(2)}</td></tr>`).join('');
+      const html = `
+      <div style="font-family:Arial,Helvetica,sans-serif;color:#111;padding:32px;width:794px;box-sizing:border-box;font-size:12px;line-height:1.45">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:8px">
+          <div style="font-size:22px;font-weight:bold;letter-spacing:1px">COMMERCIAL INVOICE</div>
+          <div>No: <b>${esc(f['inv-no']) || '—'}</b> &nbsp; Date: <b>${esc(f['inv-date']) || '—'}</b></div>
+        </div>
+        <table style="width:100%;margin-top:12px;border-collapse:collapse"><tr>
+          <td style="width:50%;vertical-align:top;padding-right:12px">
+            <div style="font-weight:bold;font-size:10px;color:#555;text-transform:uppercase">Exporter / Shipper</div>
+            <div><b>${esc(f['sh-name'])}</b></div><div>${esc(f['sh-addr'])}</div>
+            ${f['sh-tax'] ? `<div>Tax ID / EORI: ${esc(f['sh-tax'])}</div>` : ''}
+          </td>
+          <td style="width:50%;vertical-align:top">
+            <div style="font-weight:bold;font-size:10px;color:#555;text-transform:uppercase">Consignee / Buyer</div>
+            <div><b>${esc(f['co-name'])}</b></div><div>${esc(f['co-addr'])}</div>
+            ${f['co-phone'] ? `<div>${esc(f['co-phone'])}</div>` : ''}
+          </td></tr></table>
+        <table style="width:100%;margin-top:10px;border-collapse:collapse;font-size:12px"><tr>
+          ${f['inv-po'] ? `<td>Order/PO: <b>${esc(f['inv-po'])}</b></td>` : ''}
+          <td>Incoterms 2020: <b>${esc(f['inv-inco'])}</b></td>
+          <td>Currency: <b>${cur}</b></td>
+          <td>Reason for export: <b>${esc(f['inv-reason'])}</b></td></tr></table>
+        <table style="width:100%;margin-top:14px;border-collapse:collapse" border="1" cellpadding="6">
+          <tr style="background:#f1f5f9;font-size:11px;text-transform:uppercase">
+            <th>#</th><th style="text-align:left">Description of goods</th><th>HS code</th><th>Origin</th><th>Qty</th><th>Unit value</th><th>Total (${cur})</th></tr>
+          ${rows || '<tr><td colspan="7" style="text-align:center;color:#888">No items yet</td></tr>'}
+        </table>
+        <table style="width:40%;margin-left:60%;margin-top:10px;border-collapse:collapse;font-size:12px">
+          <tr><td>Subtotal</td><td style="text-align:right"><b>${sub.toFixed(2)} ${cur}</b></td></tr>
+          ${ship ? `<tr><td>Freight / shipping</td><td style="text-align:right">${ship.toFixed(2)} ${cur}</td></tr>` : ''}
+          <tr style="border-top:2px solid #111"><td><b>Total declared value</b></td><td style="text-align:right"><b>${(sub + ship).toFixed(2)} ${cur}</b></td></tr>
+        </table>
+        <div style="margin-top:10px">
+          ${f['inv-pkgs'] ? `Packages: <b>${esc(f['inv-pkgs'])}</b> &nbsp;` : ''}
+          ${f['inv-wt'] ? `Gross weight: <b>${esc(f['inv-wt'])} kg</b>` : ''}
+        </div>
+        <div style="margin-top:18px;font-size:11px">I declare that the information above is true and correct to the best of my knowledge, and that the goods are of the stated origin.</div>
+        <table style="width:100%;margin-top:30px;border-collapse:collapse"><tr>
+          <td style="width:50%">Signature: ______________________________</td>
+          <td>Name / date: ______________________________</td></tr></table>
+      </div>`;
+      $('inv-doc').innerHTML = html;
+      $('inv-doc-holder').innerHTML = html;
+      try { localStorage.setItem('ci-draft', JSON.stringify(collect())); } catch {}
+    }
+
+    function restore() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem('ci-draft') || 'null'); } catch {}
+      if (d && d.f) FIELDS.forEach(id => { if (d.f[id]) $(id).value = d.f[id]; });
+      (d && d.items && d.items.length ? d.items : [{}]).forEach(i => itemRow(i));
+      if (!$('inv-date').value) $('inv-date').value = new Date().toISOString().slice(0, 10);
+    }
+
+    $('ci-add').addEventListener('click', () => { itemRow(); render(); });
+    $('ci-print').addEventListener('click', () => { render(); window.print(); });
+    $('ci-clear').addEventListener('click', () => {
+      try { localStorage.removeItem('ci-draft'); } catch {}
+      location.reload();
+    });
+    FIELDS.forEach(id => $(id).addEventListener('input', render));
+    restore(); render();
+
+    // масштаб превью под колонку
+    function fit() {
+      const holder = document.querySelector('#prev-scale');
+      const box = holder.parentElement;
+      const w = box.clientWidth;
+      holder.style.transform = `scale(${Math.min(1, w / 794)})`;
+    }
+    window.addEventListener('resize', fit); fit();
+  </script>
+</Base>
