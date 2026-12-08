@@ -141,8 +141,8 @@ const breadcrumbSchema = JSON.stringify({
 });
 ---
 <Base
-  title={`${stateData.name} Shipping Rates (${YEAR}): USPS vs UPS vs FedEx from $${getRate(uspsGA, 16, selfZone)?.toFixed(2)}`}
-  description={`Compare USPS, UPS, FedEx, and DHL shipping rates from ${stateData.name} (${stateData.abbr}). Free calculator for any package weight. Zone ${selfZone} to Zone ${Math.max(...Object.values(ZONE_MATRIX[originRegion]))} rates updated ${YEAR}.`}
+  title={`Cheapest Way to Ship to ${stateData.name} (${YEAR}) — Packages from $${getRate(uspsGA, 16, selfZone)?.toFixed(2)}`}
+  description={`Shipping a package to or from ${stateData.name} (${stateData.abbr})? See the cheapest carrier for your weight — USPS, UPS, FedEx & DHL compared, from $${getRate(uspsGA, 16, selfZone)?.toFixed(2)}. Free calculator, rates updated ${YEAR}.`}
   canonicalUrl={`https://shopify-shipping-calc.com/shipping/${stateData.slug}/`}
   noWebAppSchema={true}
 >
@@ -159,7 +159,7 @@ const breadcrumbSchema = JSON.stringify({
     <span class="text-gray-800 dark:text-gray-200">{stateData.name}</span>
   </nav>
 
-  <h1 class="text-3xl font-bold mb-3">{stateData.name} ({stateData.abbr}) Shipping Rates {YEAR}</h1>
+  <h1 class="text-3xl font-bold mb-3">Cheapest Way to Ship to {stateData.name} ({stateData.abbr}) — {YEAR} Rates</h1>
   <p class="text-gray-600 dark:text-gray-400 mb-2 text-lg max-w-3xl">
     Compare USPS, UPS, FedEx, and DHL shipping rates from {stateData.name}. Free calculator for any package weight — updated for 2026 commercial rates.
   </p>
